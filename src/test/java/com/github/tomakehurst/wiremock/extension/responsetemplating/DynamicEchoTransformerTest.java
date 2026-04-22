@@ -20,8 +20,6 @@ import static com.github.tomakehurst.wiremock.matching.MockRequest.mockRequest;
 import static com.github.tomakehurst.wiremock.stubbing.ServeEventFactory.newPostMatchServeEvent;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
@@ -43,6 +41,22 @@ public class DynamicEchoTransformerTest {
   @BeforeEach
   public void setup() {
     transformer = new DynamicEchoTransformer();
+  }
+
+  private JsonNode getResponseJson(ResponseDefinition responseDefinition) {
+    JsonNode jsonBody = responseDefinition.getJsonBody();
+    if (jsonBody != null) {
+      return jsonBody;
+    }
+    String textBody = responseDefinition.getBody();
+    if (textBody != null && !textBody.isEmpty()) {
+      return Json.read(textBody, JsonNode.class);
+    }
+    textBody = responseDefinition.getTextBody();
+    if (textBody != null && !textBody.isEmpty()) {
+      return Json.read(textBody, JsonNode.class);
+    }
+    return null;
   }
 
   @Test
@@ -74,7 +88,7 @@ public class DynamicEchoTransformerTest {
             aResponse().withBody("{\"status\": \"success\"}"),
             echoConfig);
 
-    JsonNode responseJson = Json.read(responseDefinition.getBody(), JsonNode.class);
+    JsonNode responseJson = getResponseJson(responseDefinition);
     assertThat(responseJson.get("status").asText(), is("success"));
     assertThat(responseJson.get("userId").asInt(), is(123));
     assertThat(responseJson.get("userName").asText(), is("John Doe"));
@@ -102,7 +116,7 @@ public class DynamicEchoTransformerTest {
             aResponse().withBody("{\"status\": \"success\"}"),
             echoConfig);
 
-    JsonNode responseJson = Json.read(responseDefinition.getBody(), JsonNode.class);
+    JsonNode responseJson = getResponseJson(responseDefinition);
     assertThat(responseJson.get("status").asText(), is("success"));
     assertThat(responseJson.get("requestId").asText(), is("req-12345"));
     assertThat(responseJson.get("correlationId").asText(), is("corr-67890"));
@@ -126,7 +140,7 @@ public class DynamicEchoTransformerTest {
             aResponse().withBody("{\"status\": \"success\"}"),
             echoConfig);
 
-    JsonNode responseJson = Json.read(responseDefinition.getBody(), JsonNode.class);
+    JsonNode responseJson = getResponseJson(responseDefinition);
     assertThat(responseJson.get("status").asText(), is("success"));
     assertThat(responseJson.get("source").asText(), is("mobile"));
     assertThat(responseJson.get("version").asText(), is("2.0"));
@@ -164,7 +178,7 @@ public class DynamicEchoTransformerTest {
             aResponse().withBody("{\"status\": \"success\"}"),
             echoConfig);
 
-    JsonNode responseJson = Json.read(responseDefinition.getBody(), JsonNode.class);
+    JsonNode responseJson = getResponseJson(responseDefinition);
     assertThat(responseJson.get("status").asText(), is("success"));
     assertThat(responseJson.get("firstName").asText(), is("John"));
     assertThat(responseJson.get("lastName").asText(), is("Doe"));
@@ -190,7 +204,7 @@ public class DynamicEchoTransformerTest {
             aResponse().withBody("{\"status\": \"success\"}"),
             echoConfig);
 
-    JsonNode responseJson = Json.read(responseDefinition.getBody(), JsonNode.class);
+    JsonNode responseJson = getResponseJson(responseDefinition);
     assertThat(responseJson.get("status").asText(), is("success"));
     assertThat(responseJson.get("data").get("userId").asInt(), is(999));
     assertThat(responseJson.get("data").get("profile").get("name").asText(), is("Alice"));
@@ -248,7 +262,7 @@ public class DynamicEchoTransformerTest {
             aResponse().withBody("{\"status\": \"ok\"}"),
             echoConfig);
 
-    JsonNode responseJson = Json.read(responseDefinition.getBody(), JsonNode.class);
+    JsonNode responseJson = getResponseJson(responseDefinition);
     assertThat(responseJson.get("status").asText(), is("ok"));
     assertThat(responseJson.get("userId").asInt(), is(42));
     assertThat(responseJson.get("userName").asText(), is("Bob"));
@@ -274,7 +288,7 @@ public class DynamicEchoTransformerTest {
             aResponse().withBody("{\"status\": \"ok\"}"),
             echoConfig);
 
-    JsonNode responseJson = Json.read(responseDefinition.getBody(), JsonNode.class);
+    JsonNode responseJson = getResponseJson(responseDefinition);
     assertThat(responseJson.get("status").asText(), is("ok"));
     assertThat(responseJson.get("existingField").asText(), is("value"));
     assertThat(responseJson.has("nonExistentField"), is(false));
@@ -298,7 +312,7 @@ public class DynamicEchoTransformerTest {
             aResponse().withBody("{\"status\": \"ok\"}"),
             echoConfig);
 
-    JsonNode responseJson = Json.read(responseDefinition.getBody(), JsonNode.class);
+    JsonNode responseJson = getResponseJson(responseDefinition);
     assertThat(responseJson.get("status").asText(), is("ok"));
     assertThat(responseJson.has("userId"), is(false));
   }
@@ -320,7 +334,7 @@ public class DynamicEchoTransformerTest {
             aResponse().withBody("{\"status\": \"ok\"}"),
             echoConfig);
 
-    JsonNode responseJson = Json.read(responseDefinition.getBody(), JsonNode.class);
+    JsonNode responseJson = getResponseJson(responseDefinition);
     assertThat(responseJson.get("status").asText(), is("ok"));
     assertThat(responseJson.has("userId"), is(false));
   }
@@ -343,7 +357,7 @@ public class DynamicEchoTransformerTest {
             aResponse().withStatus(200),
             echoConfig);
 
-    JsonNode responseJson = Json.read(responseDefinition.getBody(), JsonNode.class);
+    JsonNode responseJson = getResponseJson(responseDefinition);
     assertThat(responseJson.get("userId").asInt(), is(100));
     assertThat(responseJson.get("name").asText(), is("Test User"));
   }
@@ -366,7 +380,7 @@ public class DynamicEchoTransformerTest {
             aResponse().withBody("{\"status\": \"ok\"}"),
             echoConfig);
 
-    JsonNode responseJson = Json.read(responseDefinition.getBody(), JsonNode.class);
+    JsonNode responseJson = getResponseJson(responseDefinition);
     assertThat(responseJson.get("status").asText(), is("ok"));
     assertThat(responseJson.get("items").isArray(), is(true));
     assertThat(responseJson.get("items").size(), is(3));
@@ -400,7 +414,7 @@ public class DynamicEchoTransformerTest {
             aResponse().withBody("{\"status\": \"ok\"}"),
             echoConfig);
 
-    JsonNode responseJson = Json.read(responseDefinition.getBody(), JsonNode.class);
+    JsonNode responseJson = getResponseJson(responseDefinition);
     assertThat(responseJson.get("status").asText(), is("ok"));
     assertThat(responseJson.get("userInfo").isObject(), is(true));
     assertThat(responseJson.get("userInfo").get("id").asInt(), is(1));
@@ -437,7 +451,7 @@ public class DynamicEchoTransformerTest {
             aResponse().withBody("{\"status\": \"ok\"}"),
             echoConfig);
 
-    JsonNode responseJson = Json.read(responseDefinition.getBody(), JsonNode.class);
+    JsonNode responseJson = getResponseJson(responseDefinition);
     assertThat(responseJson.get("status").asText(), is("ok"));
     assertThat(responseJson.get("intValue").asInt(), is(42));
     assertThat(responseJson.get("longValue").asLong(), is(9999999999L));
