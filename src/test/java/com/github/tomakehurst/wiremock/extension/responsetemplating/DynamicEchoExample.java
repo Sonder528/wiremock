@@ -23,8 +23,10 @@ import static org.hamcrest.Matchers.is;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.common.Json;
 import com.github.tomakehurst.wiremock.extension.Parameters;
+import com.github.tomakehurst.wiremock.testsupport.TestHttpHeader;
 import com.github.tomakehurst.wiremock.testsupport.WireMockResponse;
 import com.github.tomakehurst.wiremock.testsupport.WireMockTestClient;
+import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -60,22 +62,18 @@ public class DynamicEchoExample {
                     .withStatus(201)
                     .withHeader("Content-Type", "application/json")
                     .withBody("{\"status\": \"created\", \"message\": \"User created successfully\"}")
-                    .withTransformer("dynamic-echo")
+                    .withTransformers("dynamic-echo")
                     .withTransformerParameters(
                         Parameters.from(
-                            Json.objectToMap(
-                                Json.read(
-                                    """
-                                    {
-                                      "echo": {
-                                        "body": {
-                                          "userId": "request.body.id",
-                                          "userName": "request.body.name",
-                                          "userEmail": "request.body.email",
-                                          "userAge": "request.body.age"
-                                        }
-                                      }
-                                    }"""))))));
+                            Map.of(
+                                "echo",
+                                Map.of(
+                                    "body",
+                                    Map.of(
+                                        "userId", "request.body.id",
+                                        "userName", "request.body.name",
+                                        "userEmail", "request.body.email",
+                                        "userAge", "request.body.age")))))));
 
     String requestBody =
         """
@@ -120,21 +118,17 @@ public class DynamicEchoExample {
                     .withStatus(200)
                     .withHeader("Content-Type", "application/json")
                     .withBody("{\"status\": \"ok\"}")
-                    .withTransformer("dynamic-echo")
+                    .withTransformers("dynamic-echo")
                     .withTransformerParameters(
                         Parameters.from(
-                            Json.objectToMap(
-                                Json.read(
-                                    """
-                                    {
-                                      "echo": {
-                                        "body": {
-                                          "requestId": "request.header.X-Request-Id",
-                                          "correlationId": "request.header.X-Correlation-Id",
-                                          "clientVersion": "request.header.X-Client-Version"
-                                        }
-                                      }
-                                    }"""))))));
+                            Map.of(
+                                "echo",
+                                Map.of(
+                                    "body",
+                                    Map.of(
+                                        "requestId", "request.header.X-Request-Id",
+                                        "correlationId", "request.header.X-Correlation-Id",
+                                        "clientVersion", "request.header.X-Client-Version")))))));
 
     System.out.println("发送请求，包含以下请求头:");
     System.out.println("  X-Request-Id: req-abc-12345");
@@ -144,9 +138,9 @@ public class DynamicEchoExample {
     WireMockResponse response =
         testClient.get(
             "/api/echo-headers",
-            "X-Request-Id", "req-abc-12345",
-            "X-Correlation-Id", "corr-xyz-67890",
-            "X-Client-Version", "2.5.0");
+            TestHttpHeader.withHeader("X-Request-Id", "req-abc-12345"),
+            TestHttpHeader.withHeader("X-Correlation-Id", "corr-xyz-67890"),
+            TestHttpHeader.withHeader("X-Client-Version", "2.5.0"));
 
     System.out.println("\n响应状态码: " + response.statusCode());
     System.out.println("响应体:");
@@ -172,22 +166,18 @@ public class DynamicEchoExample {
                     .withStatus(200)
                     .withHeader("Content-Type", "application/json")
                     .withBody("{\"status\": \"success\", \"results\": []}")
-                    .withTransformer("dynamic-echo")
+                    .withTransformers("dynamic-echo")
                     .withTransformerParameters(
                         Parameters.from(
-                            Json.objectToMap(
-                                Json.read(
-                                    """
-                                    {
-                                      "echo": {
-                                        "body": {
-                                          "searchKeyword": "request.query.keyword",
-                                          "pageNumber": "request.query.page",
-                                          "pageSize": "request.query.size",
-                                          "sortBy": "request.query.sort"
-                                        }
-                                      }
-                                    }"""))))));
+                            Map.of(
+                                "echo",
+                                Map.of(
+                                    "body",
+                                    Map.of(
+                                        "searchKeyword", "request.query.keyword",
+                                        "pageNumber", "request.query.page",
+                                        "pageSize", "request.query.size",
+                                        "sortBy", "request.query.sort")))))));
 
     String url = "/api/search?keyword=wiremock&page=1&size=20&sort=createdAt";
     System.out.println("请求 URL: " + url);
@@ -219,23 +209,19 @@ public class DynamicEchoExample {
                     .withStatus(201)
                     .withHeader("Content-Type", "application/json")
                     .withBody("{\"status\": \"created\"}")
-                    .withTransformer("dynamic-echo")
+                    .withTransformers("dynamic-echo")
                     .withTransformerParameters(
                         Parameters.from(
-                            Json.objectToMap(
-                                Json.read(
-                                    """
-                                    {
-                                      "echo": {
-                                        "body": {
-                                          "data.orderId": "request.body.orderId",
-                                          "data.customerInfo.name": "request.body.customer.name",
-                                          "data.customerInfo.email": "request.body.customer.email",
-                                          "data.productInfo.productName": "request.body.product.name",
-                                          "data.productInfo.quantity": "request.body.product.quantity"
-                                        }
-                                      }
-                                    }"""))))));
+                            Map.of(
+                                "echo",
+                                Map.of(
+                                    "body",
+                                    Map.of(
+                                        "data.orderId", "request.body.orderId",
+                                        "data.customerInfo.name", "request.body.customer.name",
+                                        "data.customerInfo.email", "request.body.customer.email",
+                                        "data.productInfo.productName", "request.body.product.name",
+                                        "data.productInfo.quantity", "request.body.product.quantity")))))));
 
     String requestBody =
         """
@@ -293,24 +279,19 @@ public class DynamicEchoExample {
                     .withStatus(200)
                     .withHeader("Content-Type", "application/json")
                     .withBody("{\"status\": \"ok\"}")
-                    .withTransformer("dynamic-echo")
+                    .withTransformers("dynamic-echo")
                     .withTransformerParameters(
                         Parameters.from(
-                            Json.objectToMap(
-                                Json.read(
-                                    """
-                                    {
-                                      "echo": {
-                                        "headers": {
-                                          "X-Request-Id": "request.header.X-Request-Id",
-                                          "X-Correlation-Id": "request.header.X-Correlation-Id",
-                                          "X-Trace-Id": "request.header.X-Trace-Id"
-                                        },
-                                        "body": {
-                                          "requestId": "request.header.X-Request-Id"
-                                        }
-                                      }
-                                    }"""))))));
+                            Map.of(
+                                "echo",
+                                Map.of(
+                                    "headers",
+                                    Map.of(
+                                        "X-Request-Id", "request.header.X-Request-Id",
+                                        "X-Correlation-Id", "request.header.X-Correlation-Id",
+                                        "X-Trace-Id", "request.header.X-Trace-Id"),
+                                    "body",
+                                    Map.of("requestId", "request.header.X-Request-Id")))))));
 
     System.out.println("发送请求，包含以下请求头:");
     System.out.println("  X-Request-Id: trace-001");
@@ -323,9 +304,9 @@ public class DynamicEchoExample {
             "{}",
             "application/json",
             "UTF-8",
-            "X-Request-Id", "trace-001",
-            "X-Correlation-Id", "corr-abc-001",
-            "X-Trace-Id", "trace-xyz-001");
+            TestHttpHeader.withHeader("X-Request-Id", "trace-001"),
+            TestHttpHeader.withHeader("X-Correlation-Id", "corr-abc-001"),
+            TestHttpHeader.withHeader("X-Trace-Id", "trace-xyz-001"));
 
     System.out.println("\n响应状态码: " + response.statusCode());
     System.out.println("响应头:");
@@ -353,26 +334,21 @@ public class DynamicEchoExample {
                     .withStatus(200)
                     .withHeader("Content-Type", "application/json")
                     .withBody("{\"status\": \"processed\"}")
-                    .withTransformer("dynamic-echo")
+                    .withTransformers("dynamic-echo")
                     .withTransformerParameters(
                         Parameters.from(
-                            Json.objectToMap(
-                                Json.read(
-                                    """
-                                    {
-                                      "echo": {
-                                        "body": {
-                                          "userId": "request.body.user.id",
-                                          "userName": "request.body.user.name",
-                                          "requestId": "request.header.X-Request-Id",
-                                          "sourceSystem": "request.query.source",
-                                          "nested.deep.value": "request.body.deep.nested.field"
-                                        },
-                                        "headers": {
-                                          "X-Processed-Request-Id": "request.header.X-Request-Id"
-                                        }
-                                      }
-                                    }"""))))));
+                            Map.of(
+                                "echo",
+                                Map.of(
+                                    "body",
+                                    Map.of(
+                                        "userId", "request.body.user.id",
+                                        "userName", "request.body.user.name",
+                                        "requestId", "request.header.X-Request-Id",
+                                        "sourceSystem", "request.query.source",
+                                        "nested.deep.value", "request.body.deep.nested.field"),
+                                    "headers",
+                                    Map.of("X-Processed-Request-Id", "request.header.X-Request-Id")))))));
 
     String url = "/api/complex?source=mobile-app";
     String requestBody =
@@ -401,7 +377,7 @@ public class DynamicEchoExample {
             requestBody,
             "application/json",
             "UTF-8",
-            "X-Request-Id", "complex-001");
+            TestHttpHeader.withHeader("X-Request-Id", "complex-001"));
 
     System.out.println("\n响应状态码: " + response.statusCode());
     System.out.println("响应头 X-Processed-Request-Id: " + response.firstHeader("X-Processed-Request-Id"));

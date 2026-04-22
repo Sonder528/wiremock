@@ -112,12 +112,20 @@ public class DynamicEchoTransformer implements ResponseDefinitionTransformerV2 {
       Request request,
       Map<String, String> fieldMappings) {
 
-    String originalBody = responseDefinition.getTextBody();
     ObjectNode responseJson;
+    JsonNode jsonBody = responseDefinition.getJsonBody();
+    String textBody = responseDefinition.getTextBody();
 
-    if (originalBody != null && !originalBody.isEmpty()) {
+    if (jsonBody != null && jsonBody.isObject()) {
+      responseJson = (ObjectNode) jsonBody;
+    } else if (textBody != null && !textBody.isEmpty()) {
       try {
-        responseJson = (ObjectNode) Json.read(originalBody, JsonNode.class);
+        JsonNode parsedNode = Json.read(textBody, JsonNode.class);
+        if (parsedNode.isObject()) {
+          responseJson = (ObjectNode) parsedNode;
+        } else {
+          responseJson = Json.getObjectMapper().createObjectNode();
+        }
       } catch (Exception e) {
         responseJson = Json.getObjectMapper().createObjectNode();
       }

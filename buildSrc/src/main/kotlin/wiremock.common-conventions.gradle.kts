@@ -26,6 +26,9 @@ java {
   targetCompatibility = VERSION_17
   withSourcesJar()
   withJavadocJar()
+  toolchain {
+    languageVersion.set(JavaLanguageVersion.of(17))
+  }
 }
 
 tasks.jar {
